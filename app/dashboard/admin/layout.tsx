@@ -20,6 +20,7 @@ const ADMIN_NAV_ITEMS: DashboardNavItem[] = [
   { label: "Orders", href: "/dashboard/admin/orders", icon: "purchases" },
   { label: "Payments", href: "/dashboard/admin/payments", icon: "payments" },
   { label: "Reviews", href: "/dashboard/admin/reviews", icon: "reviews" },
+  { label: "Profile", href: "/dashboard/admin/profile", icon: "profile" },
 ]
 
 export default async function AdminDashboardLayout({

@@ -42,6 +42,7 @@ function CheckoutContent() {
 
   const [items, setItems] = useState<CartItem[]>([])
   const [hydrated, setHydrated] = useState(false)
+  const [isInitiatingPayment, setIsInitiatingPayment] = useState(false)
 
   useEffect(() => {
     if (!isPending && !session?.user) {
@@ -256,15 +257,51 @@ function CheckoutContent() {
             <Button
               type="button"
               size="lg"
-              onClick={() =>
-                toast.info(
-                  "Stripe payment initiation will be connected next!"
-                )
-              }
+              disabled={isInitiatingPayment}
+              onClick={async () => {
+                try {
+                  setIsInitiatingPayment(true)
+                  const res = await fetch(
+                    `${API_BASE}/api/payments/stripe/create-checkout-session`,
+                    {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      credentials: "include",
+                      body: JSON.stringify({
+                        productIds: items.map((item) => item.productId),
+                      }),
+                    }
+                  )
+                  const data = (await res.json()) as {
+                    url?: string
+                    error?: string
+                  }
+                  if (!res.ok || !data.url) {
+                    toast.error(
+                      data.error || "Unable to start Stripe checkout."
+                    )
+                    return
+                  }
+                  window.location.href = data.url
+                } catch {
+                  toast.error("Network error while connecting to Stripe.")
+                } finally {
+                  setIsInitiatingPayment(false)
+                }
+              }}
               className="mt-6 h-11 w-full gap-2 bg-indigo-600 text-white hover:bg-indigo-700"
             >
-              <CreditCard className="size-4" />
-              <span>Proceed to Payment</span>
+              {isInitiatingPayment ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>Redirecting to Stripe...</span>
+                </>
+              ) : (
+                <>
+                  <CreditCard className="size-4" />
+                  <span>Proceed to Payment</span>
+                </>
+              )}
             </Button>
           </aside>
         </div>

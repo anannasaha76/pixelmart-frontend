@@ -413,16 +413,28 @@ export function ExploreProductsClient({
                     <span>Previous</span>
                   </Button>
 
-                  <span className="px-3 text-xs font-medium text-muted-foreground">
-                    Page{" "}
-                    <span className="font-semibold text-foreground">
-                      {pagination.page}
-                    </span>{" "}
-                    of{" "}
-                    <span className="font-semibold text-foreground">
-                      {pagination.totalPages}
-                    </span>
-                  </span>
+                  {Array.from(
+                    { length: pagination.totalPages },
+                    (_, i) => i + 1
+                  ).map((pageNumber) => (
+                    <Button
+                      key={pageNumber}
+                      type="button"
+                      variant={
+                        pageNumber === pagination.page ? "default" : "outline"
+                      }
+                      size="sm"
+                      onClick={() =>
+                        updateQuery({ page: String(pageNumber) }, false)
+                      }
+                      className={cn(
+                        pageNumber === pagination.page &&
+                          "bg-indigo-600 text-white hover:bg-indigo-700"
+                      )}
+                    >
+                      {pageNumber}
+                    </Button>
+                  ))}
 
                   <Button
                     type="button"

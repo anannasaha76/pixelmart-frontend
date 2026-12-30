@@ -1,10 +1,12 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import {
   Archive,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Eye,
   Loader2,
   Package,
@@ -37,6 +39,13 @@ export interface AdminProductItem {
   totalSales: number
   averageRating: number
   createdAt: string | null
+}
+
+export interface AdminProductsPagination {
+  total: number
+  page: number
+  limit: number
+  totalPages: number
 }
 
 const STATUS_TABS = ["All", "Pending", "Approved", "Rejected", "Archived"] as const
@@ -77,14 +86,17 @@ function getStatusBadgeClass(status: string): string {
 
 export function AdminProductsClient({
   initialProducts,
+  pagination,
+  initialStatus,
   backendUnavailable,
 }: {
   initialProducts: AdminProductItem[]
+  pagination: AdminProductsPagination
+  initialStatus: string
   backendUnavailable: boolean
 }) {
   const router = useRouter()
   const [products, setProducts] = useState<AdminProductItem[]>(initialProducts)
-  const [activeStatus, setActiveStatus] = useState<string>("All")
   const [viewingProduct, setViewingProduct] =
     useState<AdminProductItem | null>(null)
   const [rejectTarget, setRejectTarget] = useState<AdminProductItem | null>(
@@ -93,10 +105,19 @@ export function AdminProductsClient({
   const [rejectionReason, setRejectionReason] = useState("")
   const [busyId, setBusyId] = useState<string | null>(null)
 
-  const filteredProducts = useMemo(() => {
-    if (activeStatus === "All") return products
-    return products.filter((p) => p.status === activeStatus)
-  }, [products, activeStatus])
+  const activeStatus = STATUS_TABS.includes(
+    initialStatus as (typeof STATUS_TABS)[number]
+  )
+    ? initialStatus
+    : "All"
+
+  const navigateWithParams = (nextStatus: string, nextPage: number) => {
+    const params = new URLSearchParams()
+    if (nextStatus && nextStatus !== "All") params.set("status", nextStatus)
+    if (nextPage > 1) params.set("page", String(nextPage))
+    const qs = params.toString()
+    router.push(qs ? `/dashboard/admin/products?${qs}` : "/dashboard/admin/products")
+  }
 
   const handleAction = async (
     productId: string,
@@ -194,7 +215,7 @@ export function AdminProductsClient({
             <button
               key={tab}
               type="button"
-              onClick={() => setActiveStatus(tab)}
+              onClick={() => navigateWithParams(tab, 1)}
               className={cn(
                 "rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
                 activeStatus === tab
@@ -219,7 +240,7 @@ export function AdminProductsClient({
         </div>
       )}
 
-      {filteredProducts.length === 0 ? (
+      {products.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
           <Package className="mb-3 size-10 text-muted-foreground/60" />
           <h3 className="text-base font-semibold text-foreground">
@@ -249,7 +270,7 @@ export function AdminProductsClient({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {filteredProducts.map((product) => {
+                {products.map((product) => {
                   const isBusy = busyId === product.id
                   return (
                     <tr
@@ -385,6 +406,72 @@ export function AdminProductsClient({
             </table>
           </div>
         </div>
+      )}
+
+      {pagination.totalPages > 1 && (
+        <nav
+          aria-label="Admin products pagination"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-3.5 text-xs"
+        >
+          <p className="text-muted-foreground">
+            Page{" "}
+            <span className="font-semibold text-foreground">
+              {pagination.page}
+            </span>{" "}
+            of{" "}
+            <span className="font-semibold text-foreground">
+              {pagination.totalPages}
+            </span>{" "}
+            ({pagination.total} total)
+          </p>
+          <div className="flex items-center gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={pagination.page <= 1}
+              onClick={() =>
+                navigateWithParams(activeStatus, pagination.page - 1)
+              }
+              className="gap-1"
+            >
+              <ChevronLeft className="size-3.5" />
+              <span>Previous</span>
+            </Button>
+            {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map(
+              (pageNumber) => (
+                <Button
+                  key={pageNumber}
+                  type="button"
+                  variant={
+                    pageNumber === pagination.page ? "default" : "outline"
+                  }
+                  size="sm"
+                  onClick={() => navigateWithParams(activeStatus, pageNumber)}
+                  className={cn(
+                    pageNumber === pagination.page &&
+                      "bg-indigo-600 text-white hover:bg-indigo-700"
+                  )}
+                >
+                  {pageNumber}
+                </Button>
+              )
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={pagination.page >= pagination.totalPages}
+              onClick={() =>
+                navigateWithParams(activeStatus, pagination.page + 1)
+              }
+              className="gap-1"
+            >
+              <span>Next</span>
+              <ChevronRight className="size-3.5" />
+            </Button>
+          </div>
+        </nav>
       )}
 
       {/* View Product Details Modal */}

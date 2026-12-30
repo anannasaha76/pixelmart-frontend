@@ -11,38 +11,15 @@ import {
 } from "lucide-react"
 
 import { signOut, useSession } from "@/lib/auth-client"
+import { getDashboardHref, getNormalizedRole } from "@/lib/auth-helpers"
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
-
-type UserRole = "Admin" | "Seller" | "Buyer"
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Explore Products", href: "/explore" },
   { label: "Become a Seller", href: "/become-a-seller" },
 ] as const
-
-function getDashboardHref(role?: string): string {
-  switch (role?.toLowerCase()) {
-    case "admin":
-      return "/dashboard/admin"
-    case "seller":
-      return "/dashboard/seller"
-    default:
-      return "/dashboard/buyer"
-  }
-}
-
-function getNormalizedRole(role?: string): UserRole {
-  switch (role?.toLowerCase()) {
-    case "admin":
-      return "Admin"
-    case "seller":
-      return "Seller"
-    default:
-      return "Buyer"
-  }
-}
 
 export function PixelMartLogo({ className }: { className?: string }) {
   return (

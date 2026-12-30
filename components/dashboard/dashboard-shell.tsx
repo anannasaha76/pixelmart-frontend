@@ -5,13 +5,19 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
   Compass,
+  CreditCard,
+  DollarSign,
   LayoutDashboard,
   LogOut,
   Menu,
   MessageSquare,
   PackageCheck,
+  PlusSquare,
   ShoppingBag,
+  Store,
+  TrendingUp,
   User,
+  Users,
   X,
 } from "lucide-react"
 
@@ -27,6 +33,12 @@ export type DashboardIconName =
   | "reviews"
   | "profile"
   | "products"
+  | "addProduct"
+  | "sales"
+  | "earnings"
+  | "users"
+  | "sellers"
+  | "payments"
 
 export interface DashboardNavItem {
   label: string
@@ -65,6 +77,18 @@ function NavIcon({
       return <User className={className} />
     case "products":
       return <PackageCheck className={className} />
+    case "addProduct":
+      return <PlusSquare className={className} />
+    case "sales":
+      return <TrendingUp className={className} />
+    case "earnings":
+      return <DollarSign className={className} />
+    case "users":
+      return <Users className={className} />
+    case "sellers":
+      return <Store className={className} />
+    case "payments":
+      return <CreditCard className={className} />
     default:
       return <LayoutDashboard className={className} />
   }

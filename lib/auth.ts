@@ -8,16 +8,7 @@ if (!dbUri) {
   throw new Error("Missing BETTER_AUTH_DB_URI environment variable")
 }
 
-const globalForMongo = globalThis as unknown as {
-  __pixelmartMongoClient?: MongoClient
-}
-
-const client =
-  globalForMongo.__pixelmartMongoClient ?? new MongoClient(dbUri)
-
-if (process.env.NODE_ENV !== "production") {
-  globalForMongo.__pixelmartMongoClient = client
-}
+const client = new MongoClient(dbUri)
 
 const db = client.db(process.env.MONGODB_DB_NAME || "pixelmartdb")
 
